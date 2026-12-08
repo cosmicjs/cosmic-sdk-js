@@ -18,6 +18,7 @@ export interface GenerateImageOptions {
   prompt: string;
   format?: 'png' | 'svg';
   model?:
+    | 'gemini-nano-banana-3'
     | 'gemini-3.1-flash-image-preview'
     | 'gemini-3-pro-image-preview'
     | 'dall-e-3'
