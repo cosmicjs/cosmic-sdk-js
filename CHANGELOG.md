@@ -1,5 +1,11 @@
 # @cosmicjs/sdk
 
+## 2.4.1
+
+### Patch Changes
+
+- ffa30a8: Add `gemini-nano-banana-3` (Nano Banana 3) to the `generateImage()` model options. It is the default image model on the API.
+
 ## 2.4.0
 
 ### Minor Changes
