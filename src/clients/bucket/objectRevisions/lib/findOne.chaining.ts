@@ -22,17 +22,22 @@ export default class FindOneChaining<T = any> extends Chaining {
       | null,
     onRejected?: PromiseFnType<RejectedResult>
   ) {
-    await promiserTryCatchWrapper(this.endpoint, onRejected, async (res) => {
-      let { revision } = res;
-      if (this.opts && this.opts.media && revision) {
-        revision = await addFullMediaData(
-          revision,
-          createBucketClient(this.bucketConfig),
-          this.opts.media.props
-        );
-      }
+    await promiserTryCatchWrapper(
+      this.endpoint,
+      onRejected,
+      async (res) => {
+        let { revision } = res;
+        if (this.opts && this.opts.media && revision) {
+          revision = await addFullMediaData(
+            revision,
+            createBucketClient(this.bucketConfig),
+            this.opts.media.props
+          );
+        }
 
-      onFulfilled?.({ revision });
-    });
+        onFulfilled?.({ revision });
+      },
+      () => this.authHeaders()
+    );
   }
 }

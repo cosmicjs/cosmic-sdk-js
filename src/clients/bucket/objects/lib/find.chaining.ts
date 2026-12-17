@@ -27,16 +27,21 @@ export default class FindChaining<T = any> extends Chaining {
       | null,
     onRejected?: PromiseFnType<RejectedResult>
   ) {
-    await promiserTryCatchWrapper(this.endpoint, onRejected, async (res) => {
-      // eslint-disable-next-line no-underscore-dangle
-      if (this.opts && this.opts.media && res.objects) {
-        res.objects = await addFullMediaData(
-          res.objects,
-          createBucketClient(this.bucketConfig),
-          this.opts.media.props
-        );
-      }
-      onFulfilled?.(res);
-    });
+    await promiserTryCatchWrapper(
+      this.endpoint,
+      onRejected,
+      async (res) => {
+        // eslint-disable-next-line no-underscore-dangle
+        if (this.opts && this.opts.media && res.objects) {
+          res.objects = await addFullMediaData(
+            res.objects,
+            createBucketClient(this.bucketConfig),
+            this.opts.media.props
+          );
+        }
+        onFulfilled?.(res);
+      },
+      () => this.authHeaders()
+    );
   }
 }

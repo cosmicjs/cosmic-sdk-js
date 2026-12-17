@@ -1,5 +1,6 @@
 import { EventEmitter } from '../../../utils/events';
 import { BucketConfig, APIConfig } from '../../../types/config.types';
+import { optionalWriteHeaders } from '../../../utils/auth';
 import { requestHandler } from '../../../utils/request.handler';
 
 export interface GenerateTextOptions {
@@ -402,15 +403,12 @@ export const aiChainMethods = (
   apiConfig: APIConfig
 ) => {
   const { uploadUrl } = apiConfig;
-  const { bucketSlug, writeKey } = bucketConfig;
+  const { bucketSlug } = bucketConfig;
 
-  const headers: Record<string, string> = {
+  const aiHeaders = async (): Promise<Record<string, string>> => ({
     'Content-Type': 'application/json',
-  };
-
-  if (writeKey) {
-    headers.Authorization = `Bearer ${writeKey}`;
-  }
+    ...(await optionalWriteHeaders(bucketConfig)),
+  });
 
   const generateText = (async (options: GenerateTextOptions) => {
     if (!options.prompt && !options.messages) {
@@ -423,13 +421,13 @@ export const aiChainMethods = (
         'POST',
         endpoint,
         options,
-        headers,
+        await aiHeaders(),
         true
       );
       return new TextStreamingResponse(stream);
     }
 
-    return requestHandler('POST', endpoint, options, headers);
+    return requestHandler('POST', endpoint, options, await aiHeaders());
   }) as {
     (
       options: GenerateTextOptions & { stream: true }
@@ -459,7 +457,7 @@ export const aiChainMethods = (
         'POST',
         endpoint,
         { ...options, stream: true },
-        headers,
+        await aiHeaders(),
         true
       );
       return new TextStreamingResponse(stream);
@@ -469,7 +467,7 @@ export const aiChainMethods = (
       options: GenerateImageOptions
     ): Promise<ImageGenerationResponse> => {
       const endpoint = `${uploadUrl}/buckets/${bucketSlug}/ai/image`;
-      return requestHandler('POST', endpoint, options, headers);
+      return requestHandler('POST', endpoint, options, await aiHeaders());
     },
 
     generateVideo: async (
@@ -479,7 +477,7 @@ export const aiChainMethods = (
         throw new Error('prompt is required');
       }
       const endpoint = `${uploadUrl}/buckets/${bucketSlug}/ai/video`;
-      return requestHandler('POST', endpoint, options, headers);
+      return requestHandler('POST', endpoint, options, await aiHeaders());
     },
 
     extendVideo: async (
@@ -494,7 +492,7 @@ export const aiChainMethods = (
         );
       }
       const endpoint = `${uploadUrl}/buckets/${bucketSlug}/ai/video/extend`;
-      return requestHandler('POST', endpoint, options, headers);
+      return requestHandler('POST', endpoint, options, await aiHeaders());
     },
 
     generateAudio: async (
@@ -504,7 +502,7 @@ export const aiChainMethods = (
         throw new Error('prompt is required');
       }
       const endpoint = `${uploadUrl}/buckets/${bucketSlug}/ai/audio`;
-      return requestHandler('POST', endpoint, options, headers);
+      return requestHandler('POST', endpoint, options, await aiHeaders());
     },
   };
 };

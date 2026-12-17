@@ -3,7 +3,12 @@ import { APIConfig, BucketConfig } from '../../../types/config.types';
 import { GenericObject, NonEmptyObject } from '../../../types/generic.types';
 import { InsertMediaType } from '../../../types/media.types';
 import { requestHandler } from '../../../utils/request.handler';
-import { validateWriteKeyAndReturnHeaders } from '../../../utils/writeKey.validation';
+import {
+  optionalWriteHeaders,
+  readHeaders,
+  readKeyParam,
+  writeHeaders,
+} from '../../../utils/auth';
 import FindChaining from './lib/find.chaining';
 import FindOneChaining from './lib/findOne.chaining';
 import { encodedQueryParam } from '../../../utils/generic.utils';
@@ -58,8 +63,10 @@ export const mediaChainMethods = (
   find<T = any>(query?: GenericObject) {
     const endpoint = `${apiConfig.apiUrl}/buckets/${
       bucketConfig.bucketSlug
-    }/media?read_key=${bucketConfig.readKey}${encodedQueryParam(query)}`;
-    return new FindChaining<T>(endpoint);
+    }/media?${readKeyParam(bucketConfig)}${encodedQueryParam(query)}`;
+    return new FindChaining<T>(endpoint).withAuth(() =>
+      readHeaders(bucketConfig)
+    );
   },
 
   findOne<TQuery extends Record<string, unknown>, TResult = any>(
@@ -67,10 +74,10 @@ export const mediaChainMethods = (
   ) {
     const endpoint = `${apiConfig.apiUrl}/buckets/${
       bucketConfig.bucketSlug
-    }/media?read_key=${bucketConfig.readKey}&limit=1${encodedQueryParam(
-      query
-    )}`;
-    return new FindOneChaining<TResult>(endpoint);
+    }/media?${readKeyParam(bucketConfig)}&limit=1${encodedQueryParam(query)}`;
+    return new FindOneChaining<TResult>(endpoint).withAuth(() =>
+      readHeaders(bucketConfig)
+    );
   },
 
   async insertOne(params: InsertMediaType) {
@@ -115,7 +122,7 @@ export const mediaChainMethods = (
       throw new Error('In browser environment, media must be a File or Blob');
     }
 
-    if (bucketConfig.writeKey) {
+    if (bucketConfig.writeKey && !bucketConfig.token) {
       data.append('write_key', bucketConfig.writeKey);
     }
     if (params.folder) {
@@ -128,17 +135,14 @@ export const mediaChainMethods = (
       data.append('trigger_webhook', params.trigger_webhook.toString());
     }
 
-    const headersObj: GenericObject = {};
-    if (bucketConfig.writeKey) {
-      headersObj.Authorization = `Bearer ${bucketConfig.writeKey}`;
-    }
+    const headersObj: GenericObject = await optionalWriteHeaders(bucketConfig);
 
     return requestHandler(HTTP_METHODS.POST, endpoint, data, headersObj);
   },
 
   async updateOne(id: string, updates: GenericObject) {
     const endpoint = `${apiConfig.apiUrl}/buckets/${bucketConfig.bucketSlug}/media/${id}`;
-    headers = validateWriteKeyAndReturnHeaders(bucketConfig.writeKey);
+    headers = await writeHeaders(bucketConfig);
     return requestHandler(HTTP_METHODS.PATCH, endpoint, updates, headers);
   },
 
@@ -146,7 +150,7 @@ export const mediaChainMethods = (
     const endpoint = `${apiConfig.apiUrl}/buckets/${
       bucketConfig.bucketSlug
     }/media/${id}${triggerWebhook ? '?trigger_webhook=true' : ''}`;
-    headers = validateWriteKeyAndReturnHeaders(bucketConfig.writeKey);
+    headers = await writeHeaders(bucketConfig);
     return requestHandler(HTTP_METHODS.DELETE, endpoint, null, headers);
   },
 });
