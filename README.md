@@ -102,9 +102,9 @@ import { createBucketClient } from '@cosmicjs/sdk';
 
 ## Authentication
 
-### Scoped token
+### Project token
 
-Create a scoped token in the [Cosmic dashboard](https://app.cosmicjs.com/account/api-tokens) under _Account > API Tokens_. Choose the Buckets, actions (for example `objects:read`, `objects:write`, `media:write`, `ai:generate`), and optionally the Object Types it can access. Scoped tokens always expire.
+Create a project token in the [Cosmic dashboard](https://app.cosmicjs.com) under _Project settings > API tokens_ (project admins and managers). Choose the Buckets, actions (for example `objects:read`, `objects:write`, `media:write`, `ai:generate`), and optionally the Object Types it can access. The token belongs to the project, so it keeps working when the person who created it leaves.
 
 ```js
 const cosmic = createBucketClient({
