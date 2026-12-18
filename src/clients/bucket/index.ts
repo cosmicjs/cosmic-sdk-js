@@ -1,5 +1,6 @@
 import { BucketConfig } from '../../types/config.types';
 import { validateAndExtractAPIConfig } from '../../utils/config.validation';
+import { checkTokenConfig } from '../../utils/auth';
 import { mediaChainMethods } from './media';
 import { objectsChainMethods } from './objects';
 import { objectTypesChainMethods } from './objectTypes';
@@ -14,6 +15,7 @@ export const createBucketClient = (config: BucketConfig) => {
     ...config,
   };
   const apiConfig = validateAndExtractAPIConfig(bucketConfig);
+  checkTokenConfig(bucketConfig);
 
   return {
     objects: objectsChainMethods(bucketConfig, apiConfig),

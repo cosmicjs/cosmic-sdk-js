@@ -102,6 +102,32 @@ import { createBucketClient } from '@cosmicjs/sdk';
 
 ## Authentication
 
+### Project token
+
+Create a project token in the [Cosmic dashboard](https://app.cosmicjs.com) under _Project settings > API tokens_ (project admins and managers). Choose the Buckets, actions (for example `objects:read`, `objects:write`, `media:write`, `ai:generate`), and optionally the Object Types it can access. The token belongs to the project, so it keeps working when the person who created it leaves.
+
+```js
+const cosmic = createBucketClient({
+  bucketSlug: process.env.COSMIC_BUCKET_SLUG,
+  token: process.env.COSMIC_TOKEN,
+});
+```
+
+One token covers reads, writes, media, and AI, limited to what you granted. `token` can also be a function, called before each request, for short-lived tokens:
+
+```js
+const cosmic = createBucketClient({
+  bucketSlug: process.env.COSMIC_BUCKET_SLUG,
+  token: async () => getShortLivedToken(),
+});
+```
+
+Use tokens on the server. The SDK warns when a token is used in the browser, where visitors can read it. To give a browser or an agent narrower, temporary access, mint a token from yours with [`POST /v3/tokens/exchange`](https://www.cosmicjs.com/docs/api/authentication).
+
+When `token` is set, `readKey` and `writeKey` are ignored.
+
+### Bucket keys
+
 In the [Cosmic admin dashboard](https://app.cosmicjs.com/login) go to _Bucket > Settings > API Access_ and copy your Bucket slug and keys.
 
 ```js

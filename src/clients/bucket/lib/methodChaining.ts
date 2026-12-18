@@ -3,8 +3,15 @@ export default class MethodChaining {
 
   opts: any;
 
+  authHeaders: () => Promise<Record<string, string>> = async () => ({});
+
   constructor(endpoint: string) {
     this.endpoint = endpoint;
+  }
+
+  withAuth(authHeaders: () => Promise<Record<string, string>>) {
+    this.authHeaders = authHeaders;
+    return this;
   }
 
   props(props: string | Array<string>) {

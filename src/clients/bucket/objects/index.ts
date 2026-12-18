@@ -6,7 +6,7 @@ import {
   previewTokenParam,
 } from '../../../utils/generic.utils';
 import { requestHandler } from '../../../utils/request.handler';
-import { validateWriteKeyAndReturnHeaders } from '../../../utils/writeKey.validation';
+import { readHeaders, readKeyParam, writeHeaders } from '../../../utils/auth';
 import FindChaining from './lib/find.chaining';
 import FindOneChaining from './lib/findOne.chaining';
 
@@ -26,10 +26,12 @@ export const objectsChainMethods = (
   find<T = any>(query: GenericObject) {
     const endpoint = `${apiConfig.apiUrl}/buckets/${
       bucketConfig.bucketSlug
-    }/objects?read_key=${bucketConfig.readKey}${previewTokenParam(
+    }/objects?${readKeyParam(bucketConfig)}${previewTokenParam(
       bucketConfig.previewToken
     )}${encodedQueryParam(query)}`;
-    return new FindChaining<T>(endpoint, bucketConfig);
+    return new FindChaining<T>(endpoint, bucketConfig).withAuth(() =>
+      readHeaders(bucketConfig)
+    );
   },
 
   findOne<TQuery extends Record<string, unknown>, TResult = any>(
@@ -37,21 +39,23 @@ export const objectsChainMethods = (
   ) {
     const endpoint = `${apiConfig.apiUrl}/buckets/${
       bucketConfig.bucketSlug
-    }/objects?read_key=${bucketConfig.readKey}&limit=1${previewTokenParam(
+    }/objects?${readKeyParam(bucketConfig)}&limit=1${previewTokenParam(
       bucketConfig.previewToken
     )}${encodedQueryParam(query)}`;
-    return new FindOneChaining<TResult>(endpoint, bucketConfig);
+    return new FindOneChaining<TResult>(endpoint, bucketConfig).withAuth(() =>
+      readHeaders(bucketConfig)
+    );
   },
 
   async insertOne(data: GenericObject) {
     const endpoint = `${apiConfig.apiUrl}/buckets/${bucketConfig.bucketSlug}/objects`;
-    headers = validateWriteKeyAndReturnHeaders(bucketConfig.writeKey);
+    headers = await writeHeaders(bucketConfig);
     return requestHandler(HTTP_METHODS.POST, endpoint, data, headers);
   },
 
   async updateOne(id: string, updates: GenericObject) {
     const endpoint = `${apiConfig.apiUrl}/buckets/${bucketConfig.bucketSlug}/objects/${id}`;
-    headers = validateWriteKeyAndReturnHeaders(bucketConfig.writeKey);
+    headers = await writeHeaders(bucketConfig);
     return requestHandler(HTTP_METHODS.PATCH, endpoint, updates, headers);
   },
 
@@ -59,13 +63,13 @@ export const objectsChainMethods = (
     const endpoint = `${apiConfig.apiUrl}/buckets/${
       bucketConfig.bucketSlug
     }/objects/${id}${triggerWebhook ? '?trigger_webhook=true' : ''}`;
-    headers = validateWriteKeyAndReturnHeaders(bucketConfig.writeKey);
+    headers = await writeHeaders(bucketConfig);
     return requestHandler(HTTP_METHODS.DELETE, endpoint, null, headers);
   },
 
   async batch(operations: BatchOperation[]) {
     const endpoint = `${apiConfig.apiUrl}/buckets/${bucketConfig.bucketSlug}/objects/batch`;
-    headers = validateWriteKeyAndReturnHeaders(bucketConfig.writeKey);
+    headers = await writeHeaders(bucketConfig);
     return requestHandler(HTTP_METHODS.POST, endpoint, { operations }, headers);
   },
 });

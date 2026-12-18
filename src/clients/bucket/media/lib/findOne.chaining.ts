@@ -12,10 +12,15 @@ export default class FindOneChaining<T = any> extends MethodChaining {
       | null,
     onRejected?: PromiseFnType<RejectedResult>
   ) {
-    await promiserTryCatchWrapper(this.endpoint, onRejected, (result) => {
-      const media =
-        result.media && result.media.length ? result.media[0] : null;
-      onFulfilled?.({ media });
-    });
+    await promiserTryCatchWrapper(
+      this.endpoint,
+      onRejected,
+      (result) => {
+        const media =
+          result.media && result.media.length ? result.media[0] : null;
+        onFulfilled?.({ media });
+      },
+      () => this.authHeaders()
+    );
   }
 }

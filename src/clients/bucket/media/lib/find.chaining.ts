@@ -17,8 +17,11 @@ export default class FindChaining<T = any> extends MethodChaining {
       | null,
     onRejected?: PromiseFnType<RejectedResult>
   ) {
-    await promiserTryCatchWrapper(this.endpoint, onRejected, (result) =>
-      onFulfilled?.(result)
+    await promiserTryCatchWrapper(
+      this.endpoint,
+      onRejected,
+      (result) => onFulfilled?.(result),
+      () => this.authHeaders()
     );
   }
 }

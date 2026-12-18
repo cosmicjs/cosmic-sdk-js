@@ -4,7 +4,7 @@ import { InsertObjectRevisionType } from '../../../types/objectRevision.type';
 import { GenericObject } from '../../../types/generic.types';
 import { previewTokenParam } from '../../../utils/generic.utils';
 import { requestHandler } from '../../../utils/request.handler';
-import { validateWriteKeyAndReturnHeaders } from '../../../utils/writeKey.validation';
+import { readHeaders, readKeyParam, writeHeaders } from '../../../utils/auth';
 import FindOneChaining from './lib/findOne.chaining';
 import FindChaining from './lib/find.chaining';
 
@@ -17,10 +17,12 @@ export const objectRevisionsChainMethods = (
   find<T = any>(objectId: string) {
     const endpoint = `${apiConfig.apiUrl}/buckets/${
       bucketConfig.bucketSlug
-    }/objects/${objectId}/revisions?read_key=${
-      bucketConfig.readKey
-    }${previewTokenParam(bucketConfig.previewToken)}`;
-    return new FindChaining<T>(endpoint, bucketConfig);
+    }/objects/${objectId}/revisions?${readKeyParam(
+      bucketConfig
+    )}${previewTokenParam(bucketConfig.previewToken)}`;
+    return new FindChaining<T>(endpoint, bucketConfig).withAuth(() =>
+      readHeaders(bucketConfig)
+    );
   },
 
   findOne<T = any>({
@@ -32,15 +34,17 @@ export const objectRevisionsChainMethods = (
   }) {
     const endpoint = `${apiConfig.apiUrl}/buckets/${
       bucketConfig.bucketSlug
-    }/objects/${objectId}/revisions/${revisionId}?read_key=${
-      bucketConfig.readKey
-    }${previewTokenParam(bucketConfig.previewToken)}`;
-    return new FindOneChaining<T>(endpoint, bucketConfig);
+    }/objects/${objectId}/revisions/${revisionId}?${readKeyParam(
+      bucketConfig
+    )}${previewTokenParam(bucketConfig.previewToken)}`;
+    return new FindOneChaining<T>(endpoint, bucketConfig).withAuth(() =>
+      readHeaders(bucketConfig)
+    );
   },
 
   async insertOne(objectId: string, data: InsertObjectRevisionType) {
     const endpoint = `${apiConfig.apiUrl}/buckets/${bucketConfig.bucketSlug}/objects/${objectId}/revisions`;
-    headers = validateWriteKeyAndReturnHeaders(bucketConfig.writeKey);
+    headers = await writeHeaders(bucketConfig);
     return requestHandler(HTTP_METHODS.POST, endpoint, data, headers);
   },
 });
