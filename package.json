@@ -1,6 +1,6 @@
 {
   "name": "@cosmicjs/sdk",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Official JavaScript SDK for Cosmic. Fetch content, manage media, and generate AI in Next.js, Node, and the browser.",
   "keywords": [
     "cosmic",
