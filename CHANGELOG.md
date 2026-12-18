@@ -1,5 +1,11 @@
 # @cosmicjs/sdk
 
+## 2.5.0
+
+### Minor Changes
+
+- ee34f98: Add `token` to `createBucketClient` for scoped API tokens. A token authenticates reads, writes, media, and AI with an `Authorization: Bearer` header, and can be a function for short-lived tokens. `readKey` is now optional. Configs without `token` send exactly the same requests as before.
+
 ## 2.4.1
 
 ### Patch Changes
