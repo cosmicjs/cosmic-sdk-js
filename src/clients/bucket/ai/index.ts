@@ -221,10 +221,18 @@ export class TextStreamingResponse
 
   private setupListeners() {
     let buffer = '';
+    // Decode across chunks so a multi-byte character split between two
+    // chunks is not turned into replacement characters. TextDecoder is
+    // available in Node 18+ and browsers (no "string_decoder" needed).
+    // ignoreBOM keeps a leading \ufeff, as Buffer#toString did.
+    const decoder = new TextDecoder('utf-8', { ignoreBOM: true });
 
-    this.stream.on('data', (chunk: Buffer) => {
+    this.stream.on('data', (chunk: Buffer | Uint8Array | string) => {
       // Add the new chunk to the buffer
-      buffer += chunk.toString();
+      buffer +=
+        typeof chunk === 'string'
+          ? chunk
+          : decoder.decode(chunk, { stream: true });
 
       // Process complete events (each SSE message ends with \n\n)
       const events = buffer.split('\n\n');
@@ -283,6 +291,10 @@ export class TextStreamingResponse
 
     // Handle stream end
     this.stream.on('end', () => {
+      // Flush bytes held back by the decoder (an incomplete character at
+      // the end becomes a replacement character; it never throws)
+      buffer += decoder.decode();
+
       // Process any remaining data in the buffer
       if (buffer.trim()) {
         const lines = buffer
